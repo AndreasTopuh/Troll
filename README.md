@@ -1,229 +1,105 @@
-# 🎯 TrackerMode v2.6
+# Troll
 
-> **Notice: For the latest v2.6 Desktop Application, please navigate to the `TrackerModeDesktop` directory instead!**
+Troll is a **macOS-only** voice assistant built with Swift, SwiftUI and AppKit. Ask it to open an app, read a browser tab, or carry out a series of steps on your Mac. It can inspect the screen, interact with controls and report back by voice.
 
-> **AI-powered focus tracking** with real-time eye tracking, active window title monitoring, and AI session analysis.
+**Bring your own API keys for cloud services.** You choose which services to configure and pay any usage charges directly to those providers. Troll can also run task models locally through Ollama.
 
-TrackerMode monitors your focus during study or work sessions using your webcam (MediaPipe FaceLandmarker), keyboard/mouse activity, and active window **title** detection. It does **not** capture, record, or monitor your screen in any way — it only reads the window title text to detect distraction apps. When your focus drops or you open a distraction app, it alerts you with visual warnings and audio alarms.
+## What you can do
 
----
+- **Talk to your Mac.** Say “Hi Troll” or double-tap Control. Troll recognizes common commands in English and Indonesian, such as “Open Calculator” and “Buka Calculator.”
+- **Work across apps.** Troll uses macOS Accessibility and ScreenCaptureKit to find controls, click, type, move an app window and read content. Its tools can also read and write files and run shell commands.
+- **Continue earlier tasks.** Troll keeps a daily task journal and can use recent summaries as context for follow-up requests.
+- **Take breaks.** Troll Care offers activity-based reminders and a dashboard. Optional camera features use Apple Vision to detect face and body cues.
 
-## 🔒 Privacy & Trust
+## Screenshots
 
-TrackerMode is a **self-discipline tool**, not a surveillance app. You choose to use it.
+**Menu bar and Analysis** · Choose a voice and task model, then review focus trends and breaks in Troll Care.
 
-| What we access                | Why                                   | Stored?        |
-| ----------------------------- | ------------------------------------- | -------------- |
-| **Webcam**              | Eye tracking (gaze, blink, head pose) | ❌ Never saved |
-| **Keyboard/Mouse**      | Detect inactivity                     | ❌ Never saved |
-| **Active Window Title** | Detect distraction apps               | ❌ Never saved |
+<p align="center">
+  <a href="docs/screenshots/troll-menu.png"><img src="docs/screenshots/troll-menu.png" width="25%" alt="Troll menu with four model modes, wake word and reminder settings"></a>
+  <a href="docs/screenshots/troll-care-analysis.png"><img src="docs/screenshots/troll-care-analysis.png" width="70%" alt="Troll Care Analysis with a focus chart, daily activity calendar and break totals"></a>
+</p>
 
-**What we DON'T do:**
+**Home and Camera** · Check the next break and eye-rest reminders, or see which cues the optional camera uses.
 
-- ❌ **No screen monitoring** — we do NOT capture, record, or view your screen at all
-- ❌ **No screenshots** — we never take screenshots or screen recordings
-- ❌ **No screen content reading** — we only read the window **title bar text** (e.g. "Google Chrome"), never your screen content
-- ❌ **No data sent externally** — all processing is local on your machine
-- ❌ **No browsing history** — we don't track URLs or web content
-- ❌ **No keystroke logging** — we only detect *if* you're typing, not *what*
+<p align="center">
+  <a href="docs/screenshots/troll-care-home.png"><img src="docs/screenshots/troll-care-home.png" width="48%" alt="Troll Care Home with the current focus score and upcoming reminders"></a>
+  <a href="docs/screenshots/troll-care-camera.png"><img src="docs/screenshots/troll-care-camera.png" width="48%" alt="Troll Care Camera showing landmark guides, eye openness and posture indicators over an obscured preview"></a>
+</p>
 
-> The AI Analysis feature (optional) sends only session statistics (duration, focus score, alert count) to OpenAI — never webcam data, window titles, or personal content.
+*The Home and Camera previews were edited for privacy to hide personal notes and the camera feed.*
 
----
+## Requirements
 
-## ✨ Features
+- A Mac. The Xcode project targets **macOS 14.2** and later. The development Mac must also support your version of Xcode.
+- **Xcode 26.2** is the project's reference version. Use the full Xcode app to build and run.
+- A microphone for voice input. A camera is optional.
+- Internet access and your own credentials for each cloud service you use. For local tasks, install Ollama and a model that supports tool calling and vision.
 
-### 🧠 Focus Detection
+## Choose a mode
 
-- **Eye Tracking** — MediaPipe 478-landmark face detection with iris tracking
-- **Gaze Direction** — Detects center/left/right gaze from iris position
-- **Head Pose** — Estimates forward/down/up/left/right head orientation
-- **Blink Rate** — Real-time blink detection via Eye Aspect Ratio (EAR)
-- **Drowsiness Detection** — Detects drowsy (3s+), microsleep (15s+), and deep sleep (60s+) states
-- **Smart Scoring** — Combined attention score (0–100) from eyes, gaze, head pose, face position, and blink rate
+The menu bar panel separates the voice conversation from the model that carries out tasks.
 
-### 🖥️ Active App Monitor
+| Panel choice | Voice | Task model | What to configure |
+| --- | --- | --- | --- |
+| Cloud | Apple Speech and spoken replies | Claude via OpenRouter by default | `OPENROUTER_API_KEY` |
+| Realtime · Cloud brain | Gemini Live | Cloud model | `GEMINI_API_KEY` and cloud credentials |
+| Realtime · Local Qwen | Gemini Live | Ollama on your Mac | `GEMINI_API_KEY` and an installed Ollama model |
+| Local | Apple Speech and spoken replies | Ollama on your Mac | An installed Ollama model |
 
-- **Window Title Detection** — Reads the active window title via `pygetwindow`
-- **Distraction Detection** — Flags known distraction apps (WhatsApp, Instagram, TikTok, Steam, etc.)
-- **Custom Distractions** — User can add their own app keywords to block
-- **Confirmation Prompt** — "Is this for studying?" instead of assuming. Whitelists per session
-- **No Screen Capture** — Only reads window title text, never captures screen content
+Both Realtime modes send audio to Gemini Live. For the other modes, Troll can use the built-in macOS voice. Fish Audio and a local VoiceStudio server are optional.
 
-### 📊 Live Dashboard
+### Configure your models
 
-- **Focus Score Ring** — Large circular gauge with color-coded score
-- **Focus Timeline** — Real-time chart showing score over time
-- **Activity Log** — Timestamped events with color-coded status
-- **Floating Metrics Bar** — Compact gauges for gaze, eyes, head, mouse, keyboard
-- **Pop-out Metrics (PiP)** — Separate small window visible across all tabs
+Troll reads a plain-text configuration file at launch. In Finder, press **Shift-Command-G** and open `~/Library/Application Support/`. Create the `Troll` folder if needed, then create a file named `.env` inside it. The full path is `~/Library/Application Support/Troll/.env`.
 
-### 🔔 Alerts & Alarms
+Use one `NAME=value` per line. Replace the placeholders below with your own values and include only the settings you need. Keep the file outside the repository. Quit and reopen Troll after editing it.
 
-- **Visual Alerts** — PiP-style alert bar for focus warnings
-- **Toast Notifications** — Pop-up messages for events
-- **Browser Push Notifications** — Visible even when minimized
-- **Audio Alarm** — Loops alarm sound when focus drops severely (3+ consecutive alerts)
-- **"I'm Back" Overlay** — Fullscreen dismiss button to acknowledge and resume
-- **Drowsiness Tolerance** — Allows 3 episodes before first warning (human-friendly)
-- **Smart Alert Cooldown** — 30s between alerts with escalating severity
-- **Video Mode** — Pauses activity tracking when watching a video
+**Cloud example** — the first two lines select OpenRouter. Add the third line for Gemini Live.
 
-### 🤖 AI Coach (Optional)
-
-- **Post-Session Analysis** — Click "Analisis dengan AI" to get AI feedback
-- **Powered by GPT-4o-mini** — Casual & supportive tone
-- **API Credit Friendly** — Only triggered on button click, not automatic
-
-### 📱 Activity Monitoring
-
-- **Mouse Tracking** — Detects mouse movement and idle time (30s threshold)
-- **Keyboard Tracking** — Monitors keypress activity (60s threshold)
-- **Quiz System** — Random focus check quizzes on severe distraction
-- **Pomodoro Timer** — Automatic cycles with break duration mapped to session length
-- **Webcam Fallback** — Auto keyboard/mouse-only mode if webcam disconnects
-
----
-
-## 📁 Project Structure
-
-```
-TrackerMode/
-├── TrackerModeDesktop/    # ⭐️ Version 2.5 Native Desktop App with PyInstaller
-├── TrackerMode/           # Legacy v2.4 web-based server
-├── server.py              # FastAPI backend + MediaPipe + WebSocket + pygetwindow
-├── main.py                # Standalone Python tracker (v1.0, Haar Cascades + dlib)
-├── requirements.txt       # Python dependencies
-├── .env                   # OpenAI API key
-├── face_landmarker.task   # MediaPipe model (auto-downloaded)
-│
-└── static/
-    ├── index.html          # Main app UI
-    ├── pip.html            # Pop-out metrics window
-    ├── favicon.svg         # App icon
-    │
-    ├── css/
-    │   └── style.css       # All styles
-    │
-    ├── js/
-    │   ├── main.js         # App entry point & orchestration
-    │   ├── session.js      # Session timer & focus scoring
-    │   ├── tracker.js      # Mouse/keyboard activity tracker
-    │   ├── webcam.js       # Webcam + WebSocket to MediaPipe
-    │   ├── dashboard.js    # Focus timeline chart & activity log
-    │   ├── quiz.js         # Focus check quiz system
-    │   ├── pip.js          # Pop-out metrics window manager
-    │   └── screencapture.js # Screen capture utilities
-    │
-    ├── icon/               # SVG/PNG icons for UI elements
-    │   ├── logo.svg        # App logo
-    │   ├── logo.png        # App logo (raster)
-    │   ├── eye.svg         # Eye tracking icon
-    │   ├── keyboard.svg    # Keyboard activity icon
-    │   ├── mouse.svg       # Mouse activity icon
-    │   ├── screen.svg      # Screen monitor icon
-    │   ├── alert.svg       # Alert notification icon
-    │   ├── warning.svg     # Warning icon
-    │   ├── check.svg       # Success/check icon
-    │   ├── play.svg        # Play button icon
-    │   ├── pause.svg       # Pause button icon
-    │   └── bar_avg.svg     # Average bar icon
-    │
-    └── audio/
-        └── mixkit-urgent-simple-tone-loop-2976.mp3  # Alarm sound
+```dotenv
+TROLL_CLOUD_PROVIDER=openrouter
+OPENROUTER_API_KEY=<your-openrouter-key>
+GEMINI_API_KEY=<your-gemini-key>
 ```
 
----
+For direct Amazon Bedrock access, set `TROLL_CLOUD_PROVIDER=bedrock`, `AWS_REGION` and `AWS_BEARER_TOKEN_BEDROCK` instead of the OpenRouter settings. See [TrollConfiguration.swift](leanring-buddy/Agent/TrollConfiguration.swift) for other authentication and model options.
 
-## 🔧 Tech Stack
+**Local example** — run `ollama list` and use the exact name of an installed model. Troll defaults to `http://127.0.0.1:11434` for Ollama.
 
-| Component        | Technology                           |
-| ---------------- | ------------------------------------ |
-| Backend          | FastAPI + Uvicorn                    |
-| Face Detection   | MediaPipe FaceLandmarker (Tasks API) |
-| Fallback         | Haar Cascades (OpenCV)               |
-| Window Monitor   | pygetwindow (OS-level window title)  |
-| Input Tracking   | pynput (system-wide mouse/keyboard)  |
-| AI Analysis      | OpenAI                   |
-| Frontend         | Vanilla HTML/CSS/JS                  |
-| Communication    | WebSocket (real-time frames)         |
-| PiP Window       | window.open() popup                  |
-| Audio            | HTML5 Audio API                      |
-| Image Processing | Pillow + NumPy                       |
+```dotenv
+TROLL_AGENT_MODEL=<installed-model-name>
+```
 
----
+This sets the default for both quick replies and multi-step tasks. You can override them separately with `TROLL_QUICK_MODEL` and `TROLL_LOCAL_AGENT_MODEL`. Select **Local** in the panel if you want Ollama without Gemini Live. The first launch defaults to a cloud mode.
 
-## 🔌 API Endpoints
+## Build and run
 
-| Method    | Endpoint              | Description                           |
-| --------- | --------------------- | ------------------------------------- |
-| WebSocket | `/ws/attention`     | Real-time webcam frame analysis       |
-| POST      | `/api/analyze`      | AI-powered session analysis           |
-| GET       | `/api/stats`        | Get attention score statistics        |
-| GET       | `/api/input-status` | Mouse/keyboard + active window status |
-| POST      | `/api/distractions` | Add custom distraction keywords       |
-| GET       | `/api/health`       | Health check + service status         |
+1. From the repository root, run `open leanring-buddy.xcodeproj`. The spelling of `leanring-buddy` is intentional.
+2. In Xcode, select the **leanring-buddy** app scheme and **My Mac**. Choose your development team under **Signing & Capabilities** and use a unique bundle identifier if signing requires one.
+3. Press **Command-R**. Open Troll from the menu bar and select the mode you configured.
+4. Complete the permission checks below, then click **Start**. If macOS asks you to quit and reopen the app, run it again from Xcode.
+5. Double-tap **Control** and try “Open Calculator.” Double-tap Control again or press **Esc** to stop an active interaction. Click the Dock icon to open Troll Care.
 
----
+### Permissions
 
-## 📝 Changelog
+The setup panel checks **Microphone** for voice input, **Accessibility** for shortcuts and desktop control, and **Screen Recording** for screenshots. After granting Screen Recording, click **Grant** beside **Screen Content** so Troll can verify capture with ScreenCaptureKit.
 
-### v2.6
+Allow **Speech Recognition** when prompted for Apple Speech. “Hi Troll” requires on-device English (US) recognition. If it is unavailable, use the Control shortcut. You can disable wake-word listening in the panel.
 
-- 🛡️ **General/Strict Mode** — Two distraction modes at session start:
-  - **General Mode**: Block specific distraction apps (existing behavior)
-  - **Strict Mode**: Only allow listed apps — everything else triggers alerts
-- ✍️ **Writing/Watching Detection** — Every 5 minutes, asks if you're writing or watching/reading
-  - Writing mode relaxes gaze tracking (looking down at keyboard is expected)
-  - Watching mode keeps normal face/gaze metrics active
-- 🔒 **Mode-aware Motivation Modal** — Updated promise screen shows mode context
-- 📦 **Backend Mode Support** — API `/api/distractions` now accepts `mode` parameter
+Depending on the features you use, macOS may also request **Camera** for Troll Care, **Automation** for controlling other apps, or access to **Calendars** and **Reminders**. Review grants in **System Settings → Privacy & Security**.
 
-### v2.4
+## Privacy and limitations
 
-- 🖥️ **Active App Monitor** — replaced Screen Capture with `pygetwindow` window title detection
-  - Detects distraction apps (WhatsApp, Instagram, TikTok, Steam, etc.)
-  - User-customizable distraction list via setup screen input
-  - Confirmation prompt: "Is this for studying?" with per-session whitelisting
-  - No screenshots, no screen recording — privacy-first approach
-- 😴 **Drowsiness Detection** — eye-closed duration tracking with human-friendly tolerance
-  - 3s+ = drowsy, 15s+ = microsleep, 60s+ = deep sleep alarm
-  - 3-episode tolerance before first warning, 60s cooldown between alerts
-- 📺 **Video Mode** — detects video watching (screen focus + no input) and asks for confirmation
-- 🔔 **Smart Alarm** — every alarm now sends visual notification + push notification alongside sound
+- **Supervise desktop actions.** Troll can change files and interact with other apps. Some actions prompt for confirmation, but others run immediately. Stopping a task cannot undo completed actions.
+- **Review what leaves your Mac.** Cloud requests can include speech, transcripts, screenshots, page text and tool results. Local mode selects a local task model. Apple Speech may require a network connection, and configured cloud credentials can enable daily journal summaries even in Local mode.
+- **Keep local records private.** Task journals live in `~/Library/Application Support/Troll/memory/`. The debug log at `~/Library/Logs/Troll/troll.log` can contain task details. Review both before sharing diagnostics.
+- **Check the result.** Browser reading depends on the accessibility information exposed by the app. Content that has not loaded may be missing. Multi-step tasks can fail, particularly with smaller local models.
 
-### v2.3
+## Credits and license
 
-- ⏰ **Pomodoro System** — automatic cycles with break duration mapped to session length
-- 🔔 Browser push notifications (visible even when minimized)
-- ⏱️ Smart alert cooldown (30s between alerts, escalating severity)
-- 📷 Webcam fallback — auto keyboard/mouse-only mode if webcam disconnects
+- **[Clicky](https://github.com/farzaa/clicky)** by Farza provided selected macOS components that Troll retains, including the Apple Speech and AssemblyAI transcription providers and the ScreenCaptureKit screen capture utility.
+- **TrackerMode** provided the wellbeing and attention-scoring logic ported to Swift for Troll Care.
+- **Troll** adds a multi-step desktop agent, real-time voice conversations through Gemini Live, persistent task memory and model integrations with Ollama, OpenRouter and Amazon Bedrock.
 
-### v2.2
-
-- 📁 Reorganized folder structure (`css/`, `js/`, `audio/`)
-- 🔊 Fixed audio alarm (MP3 format, correct paths)
-- 🧠 Fixed metrics logic — gauges properly drop when no face detected
-
-### v2.1
-
-- Added floating metrics bar with gauges
-- MediaPipe FaceLandmarker with VIDEO mode
-- PiP alert bar for focus warnings
-- AI analysis button (saves API credits)
-
-### v2.0
-
-- Full web-based tracker with dashboard
-- Focus timeline chart, quiz system
-
-### v1.0
-
-- Standalone Python tracker (main.py)
-- Basic Haar Cascade face/eye detection
-
----
-
-## 📜 License
-
-AndreasJeno — Built for learning and productivity.
+Clicky was released under the MIT License. The original copyright and permission notices are preserved in [LICENSE](LICENSE).

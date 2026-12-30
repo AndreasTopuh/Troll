@@ -1,27 +1,30 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-
-# Virtual Environment
-.venv/
-venv/
-ENV/
-env/
-
-# JetBrains IDEs
-.idea/
-
-# Operating System
+worker/node_modules/
+worker/.dev.vars
 .DS_Store
-Thumbs.db
+*.xcuserstate
+build/
+releases/
+.claude/
+coding-plans/
 
-# Project-specific
-shape_predictor_68_face_landmarks.dat
-face_landmarker.task
-
-# Evaluation
-.jbeval/
-
+# Local secrets (Fish Audio keys etc.) — never commit
 .env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.p8
+*.key
+*.mobileprovision
+*.log
+*.xcarchive/
+*.dSYM/
+*.app/
+DerivedData/
+.build/
+xcuserdata/
+__pycache__/
+*.pyc
+/STATE.md
+/AGENTS.md
+/CLAUDE.md

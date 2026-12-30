@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>LSUIElement</key>
+	<false/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Troll controls browsers and apps like Chrome and Safari to inspect open tabs and move windows across screens.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Troll reads and adds calendar events when you ask it to.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Troll reads and adds calendar events when you ask it to.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Troll uses the camera only when you turn on Notice tiredness: on this Mac it checks whether your eyes are closing and whether you are at your desk. No picture is saved or sent.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Troll uses your microphone so you can talk to it</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Troll adds reminders when you ask it to.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>Troll adds reminders when you ask it to.</string>
+	<key>NSScreenCaptureUsageDescription</key>
+	<string>Troll needs screen recording access to see your screen and help you.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Troll uses speech recognition to understand you</string>
+	<key>VoiceTranscriptionProvider</key>
+	<string>apple</string>
+</dict>
+</plist>
